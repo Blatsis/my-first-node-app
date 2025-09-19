@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      #tables table {
+        display: inline-block; /* inline, δίπλα δίπλα */
+        vertical-align: top; /* στο πάνω μέρος */
+        margin-right: 20px; /* λίγο κενό ανάμεσα */
+        border-collapse: collapse;
+      }
+
+      th,
+      td {
+        padding: 8px 12px;
+        text-align: left;
+      }
+    </style>
+  </head>
+  <body>
+    <label for="name">Name:</label>
+    <input type="text" id="name" name="name" required />
+    <br /><br />
+
+    <label for="score">Score:</label>
+    <input type="text" id="score" name="score" required />
+
+    <br /><br />
+
+    <button id="submitButton">Submit</button>
+
+    <br /><br />
+    <br /><br />
+
+    <label for="searchBox">Search:</label>
+    <input type="search" id="searchBox" name="query" placeholder="Find an athlete...">
+
+    <br /><br />
+
+    <div id="tables">
+      <table border="1" id="ranking">
+        <tr>
+          <th>Name</th>
+          <th>Score</th>
+          <td><button id="delete">Delete</button></td>
+        </tr>
+      </table>
+
+      <table border="1" id="filters">
+        <tr>
+          <th>Filters</th>
+        </tr>
+        <tr>
+          <td>
+             <label
+              ><input type="radio" name="filter" value="asIns" id="asIncRadio" checked /> As
+              Inserted</label
+            >
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <label
+              ><input type="radio" name="filter" value="desc" id="descRadio"/>
+              Descending</label
+            >
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <label
+              ><input type="radio" name="filter" value="asc" id="ascRadio" /> Ascending</label
+            >
+          </td>
+        </tr>
+      </table>
+
+      <table border="1" id="stats">
+        <tr>
+          <th colspan="4">Stats</th>
+        </tr>
+
+        <tr>
+          <td>Total Points</td>
+          <td>Avg Scoring</td>
+          <td>Highest</td>
+          <td>Lowest</td>
+        </tr>
+        
+      </table>
+
+    </div>
+    <script src="script.js"></script>
+</html>
