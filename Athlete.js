@@ -3,12 +3,31 @@ const mongoose = require('mongoose');
 const athleteSchema = new mongoose.Schema({
   name: {
     type: String,
-    required: true, // το βαζεις όταν θες να υπαρχει υποχρεωτικά
+    required: true 
   },
-  score:{
+  discipline:{
+    type: String,
+    required:true
+  } ,
+  mark:{
     type: Number,
     required:true
-  } 
+  },
+  competition:{
+    type: String,
+    required:true
+  },
+  date:{
+    type: String,
+    required:true
+  },
+  dateBirth:{
+    type: String,
+    required:true
+  },
+  wind:{
+    type: Number
+  }
 });
 
 const Athlete = mongoose.model('Athlete', athleteSchema);

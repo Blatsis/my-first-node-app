@@ -6,10 +6,9 @@ const statsTable = document.getElementById("stats");
 const searchBox = document.getElementById("searchBox");
 searchBox.addEventListener("keydown", searchForPlayer);
 
-const submitButton = document.getElementById("submitButton");
+const submitButton = document.getElementById("updateButton");
 submitButton.addEventListener("click", async (event) => {
   await addToTable(event); // wait for table update
-  await loadStatsTable(); // recalc stats after table is updated
 });
 
 const radios = document.getElementsByName("filter");
@@ -27,46 +26,81 @@ Array.from(radios).forEach((radio) => {
   });
 });
 
+const updateButton = document.getElementById("updateButton");
+updateButton.addEventListener("click", scrapeData);
+
 async function addToTable(event) {
   event.preventDefault();
+
   const nameValue = playerName.value.trim();
-  const scoreValue = score.value.trim();
+  const disciplineValue = discipline.value.trim();
+  const markValue = parseFloat(mark.value.trim());
+  const competitionValue = competition.value.trim();
+  const dateValue = date.value.trim();
+  const dateBirthValue = dateBirth.value.trim();
+  const windValue = wind.value.trim() ? parseFloat(wind.value.trim()) : null;
 
-  if (!nameValue || !scoreValue) {
-    alert("Please fill in both Name and Score!");
-    return;
-  }
+  const athleteData = {
+    name: nameValue,
+    discipline: disciplineValue,
+    mark: markValue,
+    competition: competitionValue,
+    date: dateValue,
+    dateBirth: dateBirthValue,
+    wind: windValue,
+  };
 
-  if (isNaN(scoreValue)) {
-    alert("Score must be a number!");
-    return;
-  }
-
-  fetch("/data", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ name: nameValue, score: scoreValue }),
-  })
-    .then((res) => res.json())
-    .then((data) => {
-      const row = table.insertRow();
-      const cell1 = row.insertCell(0);
-      const cell2 = row.insertCell(1);
-      const cell3 = row.insertCell(2);
-
-      // save MongoDB _id in checkbox
-      const checkbox = document.createElement("input");
-      checkbox.type = "checkbox";
-      checkbox.dataset.id = data.player._id;
-      cell3.appendChild(checkbox);
-
-      cell1.innerText = nameValue;
-      cell2.innerText = scoreValue;
-
-      playerName.value = "";
-      score.value = "";
+  try {
+    const res = await fetch("/data", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(athleteData),
     });
+
+    const data = await res.json();
+
+    if (!data.success) {
+      throw new Error(data.error || "Failed to save athlete");
+    }
+
+    // ✅ Add new row to the table
+    const row = table.insertRow();
+    const cellName = row.insertCell(0);
+    const cellDiscipline = row.insertCell(1);
+    const cellMark = row.insertCell(2);
+    const cellCompetition = row.insertCell(3);
+    const cellDate = row.insertCell(4);
+    const cellBirth = row.insertCell(5);
+    const cellWind = row.insertCell(6);
+    const cellCheckbox = row.insertCell(7);
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.dataset.id = data.player._id;
+    cellCheckbox.appendChild(checkbox);
+
+    cellName.innerText = nameValue;
+    cellDiscipline.innerText = disciplineValue;
+    cellMark.innerText = markValue;
+    cellCompetition.innerText = competitionValue;
+    cellDate.innerText = dateValue;
+    cellBirth.innerText = dateBirthValue;
+    cellWind.innerText = windValue ?? "—";
+
+    // ✅ Clear input fields
+    playerName.value = "";
+    discipline.value = "";
+    mark.value = "";
+    competition.value = "";
+    date.value = "";
+    dateBirth.value = "";
+    wind.value = "";
+  } catch (err) {
+    console.error("❌ Error adding athlete:", err);
+    alert("Error saving athlete: " + err.message);
+  }
 }
+
 
 // Load existing players from DB on page load
 window.addEventListener("DOMContentLoaded", () => {
@@ -105,13 +139,13 @@ function deleteFromTable() {
 
 // Filtering
 function filterTableAsc() {
-  fetch("/filter?sort=asc")
+  fetch("/filter?sort=asc&by=mark")
     .then((res) => res.json())
     .then((data) => populateTable(data.athletes));
 }
 
 function filterTableDesc() {
-  fetch("/filter?sort=desc")
+  fetch("/filter?sort=desc&by=mark")
     .then((res) => res.json())
     .then((data) => populateTable(data.athletes));
 }
@@ -123,40 +157,50 @@ function populateTable(athletes) {
 
   // Build header row
   const header = table.insertRow();
-  const headerCell1 = header.insertCell(0);
-  const headerCell2 = header.insertCell(1);
-  const headerCell3 = header.insertCell(2);
-
-  headerCell1.innerText = "Name";
-  headerCell2.innerText = "Score";
-
-  const deleteButton = document.createElement("button");
-  deleteButton.id = "delete";
-  deleteButton.innerText = "Delete";
-  deleteButton.addEventListener("click", async () => {
-    await deleteFromTable(); // remove selected players
-    await loadStatsTable(); // update stats after deletion
+  const headers = ["Place", "Mark", "Wind", "Name", "Birth Date", "Competition", "Date", "Delete"];
+  headers.forEach((text) => {
+    const th = document.createElement("th");
+    th.innerText = text;
+    header.appendChild(th);
   });
-  headerCell3.appendChild(deleteButton);
 
   // Add rows for each athlete
-  athletes.forEach((athlete) => {
+  athletes.forEach((athlete, index) => {
     const row = table.insertRow();
     row.dataset.id = athlete._id;
 
-    const cell1 = row.insertCell(0);
-    const cell2 = row.insertCell(1);
-    const cell3 = row.insertCell(2);
+    // Place column (leftmost)
+    const placeCell = row.insertCell();
+    placeCell.innerText = index + 1; // 1-based index
 
-    cell1.innerText = athlete.name;
-    cell2.innerText = athlete.score;
+    // Other columns in order
+    const markCell = row.insertCell();
+    markCell.innerText = athlete.mark || "";
 
+    const windCell = row.insertCell();
+    windCell.innerText = athlete.wind || "";
+
+    const nameCell = row.insertCell();
+    nameCell.innerText = athlete.name || "";
+
+    const birthDateCell = row.insertCell();
+    birthDateCell.innerText = athlete.birthDate || "";
+
+    const competitionCell = row.insertCell();
+    competitionCell.innerText = athlete.competition || "";
+
+    const dateCell = row.insertCell();
+    dateCell.innerText = athlete.date || "";
+
+    // Delete column (rightmost) — keep as it was
+    const deleteCell = row.insertCell();
     const checkbox = document.createElement("input");
     checkbox.type = "checkbox";
     checkbox.dataset.id = athlete._id;
-    cell3.appendChild(checkbox);
+    deleteCell.appendChild(checkbox);
   });
 }
+
 
 function searchForPlayer(event) {
   if (event && event.type === "keydown" && event.key !== "Enter") {
@@ -178,24 +222,11 @@ function searchForPlayer(event) {
     .then((data) => populateTable(data.athletes));
 }
 
-async function loadStatsTable() {
-  const statsTable = document.getElementById("stats");
-  const res = await fetch("/stats");
-  const data = await res.json();
+async function scrapeData() {
+  
+  fetch("/scrape", { method: "POST" })
+    .then((res) => res.json())
+    .then((data) => {
 
-  statsTable.innerHTML = `
-    <tr><th colspan="4">Stats</th></tr>
-    <tr>
-      <th>Total Points</th>
-      <th>Avg Scoring</th>
-      <th>Highest</th>
-      <th>Lowest</th>
-    </tr>
-  `;
-
-  const newRow = statsTable.insertRow();
-  newRow.insertCell(0).innerText = data.totalScore;
-  newRow.insertCell(1).innerText = data.avgScore;
-  newRow.insertCell(2).innerText = data.highest;
-  newRow.insertCell(3).innerText = data.lowest;
+    });
 }

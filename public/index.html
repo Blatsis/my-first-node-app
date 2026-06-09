@@ -21,19 +21,6 @@
     </style>
   </head>
   <body>
-    <label for="name">Name:</label>
-    <input type="text" id="name" name="name" required />
-    <br /><br />
-
-    <label for="score">Score:</label>
-    <input type="text" id="score" name="score" required />
-
-    <br /><br />
-
-    <button id="submitButton">Submit</button>
-
-    <br /><br />
-    <br /><br />
 
     <label for="searchBox">Search:</label>
     <input type="search" id="searchBox" name="query" placeholder="Find an athlete...">
@@ -43,8 +30,13 @@
     <div id="tables">
       <table border="1" id="ranking">
         <tr>
+          <th>Place</th>
+          <th>Mark</th>
+          <th>Wind</th>
           <th>Name</th>
-          <th>Score</th>
+          <th>Birth Date</th>
+          <th>Competition</th>
+          <th>Date</th>
           <td><button id="delete">Delete</button></td>
         </tr>
       </table>
@@ -78,20 +70,11 @@
         </tr>
       </table>
 
-      <table border="1" id="stats">
-        <tr>
-          <th colspan="4">Stats</th>
-        </tr>
-
-        <tr>
-          <td>Total Points</td>
-          <td>Avg Scoring</td>
-          <td>Highest</td>
-          <td>Lowest</td>
-        </tr>
-        
-      </table>
-
     </div>
+    
+    <br /><br />
+
+    <button id="updateButton">Update</button>
+
     <script src="script.js"></script>
 </html>
